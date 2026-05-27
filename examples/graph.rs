@@ -15,8 +15,8 @@
 
 use bevy::prelude::*;
 use bevy_perf_hud::{
-    BevyPerfHudPlugin, CurveConfig, GraphConfig, GraphHandles, MetricDefinition,
-    MetricRegistry, MetricSampleContext, PerfHudAppExt, PerfMetricProvider, ProviderRegistry,
+    BevyPerfHudPlugin, CurveConfig, GraphConfig, GraphHandles, MetricDefinition, MetricRegistry,
+    MetricSampleContext, PerfHudAppExt, PerfMetricProvider, ProviderRegistry,
 };
 fn main() {
     App::new()
@@ -138,8 +138,8 @@ fn setup_graph_hud(
             // Step with quantization to show discrete values
             parent.spawn(CurveConfig {
                 metric_id: "step/quantized".into(),
-                autoscale: Some(false), // Fixed range
-                smoothing: Some(0.1), // Minimal smoothing
+                autoscale: Some(false),    // Fixed range
+                smoothing: Some(0.1),      // Minimal smoothing
                 quantize_step: Some(10.0), // Snap to multiples of 10
             });
         });
@@ -392,7 +392,8 @@ impl PerfMetricProvider for StepMetric {
         // Change value every 1-2 seconds
         if self.step_timer <= 0.0 {
             self.step_timer = 1.0 + self.next_random() * 1.0;
-            self.current_value = self.min_value + self.next_random() * (self.max_value - self.min_value);
+            self.current_value =
+                self.min_value + self.next_random() * (self.max_value - self.min_value);
         }
 
         Some(self.current_value)

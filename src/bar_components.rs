@@ -3,12 +3,7 @@
 //! This module contains all component types used by the bar rendering systems.
 
 use bevy::prelude::Visibility;
-use bevy::{
-    asset::Handle,
-    color::Color,
-    ecs::entity::Entity,
-    prelude::Component,
-};
+use bevy::{asset::Handle, color::Color, ecs::entity::Entity, prelude::Component};
 use std::collections::{HashMap, VecDeque};
 
 use crate::BarMaterial;
@@ -46,7 +41,13 @@ pub struct BarMaterials {
 /// - `SampledValues`: Current metric values cache
 /// - `BarScaleStates`: Dynamic scaling state for bars
 #[derive(Component)]
-#[require(BarsHandles, BarMaterials, super::SampledValues, BarScaleStates, Visibility)]
+#[require(
+    BarsHandles,
+    BarMaterials,
+    super::SampledValues,
+    BarScaleStates,
+    Visibility
+)]
 pub struct BarsContainer {
     /// Number of columns in the bar grid layout
     pub column_count: usize,

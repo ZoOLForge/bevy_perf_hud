@@ -38,8 +38,6 @@ fn plugin_can_be_added_to_app() {
         .contains_resource::<bevy_perf_hud::MetricProviders>());
 }
 
-
-
 #[test]
 fn providers_are_registered_correctly() {
     let mut app = app_with_headless_rendering();

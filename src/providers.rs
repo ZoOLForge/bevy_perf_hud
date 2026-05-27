@@ -10,15 +10,12 @@ use bevy::{
         DiagnosticsStore, EntityCountDiagnosticsPlugin, FrameTimeDiagnosticsPlugin,
         SystemInformationDiagnosticsPlugin,
     },
-    prelude::{Resource, Component, Query, Res},
     ecs::world::World,
+    prelude::{Component, Query, Res, Resource},
 };
-use std::{
-    any::TypeId,
-    collections::HashMap,
-};
+use std::{any::TypeId, collections::HashMap};
 
-use crate::{constants::*, components::SampledValues};
+use crate::{components::SampledValues, constants::*};
 
 /// Context passed to metric providers during sampling.
 ///
@@ -166,7 +163,10 @@ impl<P: PerfMetricProvider> ProviderComponent<P> {
     /// Create a new provider component from a provider instance
     pub fn new(provider: P) -> Self {
         let metric_id = provider.metric_id().to_owned();
-        Self { provider, metric_id }
+        Self {
+            provider,
+            metric_id,
+        }
     }
 
     /// Get the metric ID for this provider
@@ -283,12 +283,15 @@ impl ProviderRegistry {
                 let metric_id = provider.metric_id().to_owned();
 
                 // Cache display config
-                self.cache_display_config(metric_id.clone(), ProviderDisplayConfig {
-                    label: provider.label(),
-                    unit: provider.unit(),
-                    precision: provider.precision(),
-                    color: provider.color(),
-                });
+                self.cache_display_config(
+                    metric_id.clone(),
+                    ProviderDisplayConfig {
+                        label: provider.label(),
+                        unit: provider.unit(),
+                        precision: provider.precision(),
+                        color: provider.color(),
+                    },
+                );
 
                 // Spawn provider component
                 world.spawn(ProviderComponent::new(provider));
@@ -300,11 +303,26 @@ impl ProviderRegistry {
 
         register_provider!(FpsMetricProvider::default(), FpsMetricProvider);
         register_provider!(FrameTimeMetricProvider::default(), FrameTimeMetricProvider);
-        register_provider!(EntityCountMetricProvider::default(), EntityCountMetricProvider);
-        register_provider!(SystemCpuUsageMetricProvider::default(), SystemCpuUsageMetricProvider);
-        register_provider!(SystemMemUsageMetricProvider::default(), SystemMemUsageMetricProvider);
-        register_provider!(ProcessCpuUsageMetricProvider::default(), ProcessCpuUsageMetricProvider);
-        register_provider!(ProcessMemUsageMetricProvider::default(), ProcessMemUsageMetricProvider);
+        register_provider!(
+            EntityCountMetricProvider::default(),
+            EntityCountMetricProvider
+        );
+        register_provider!(
+            SystemCpuUsageMetricProvider::default(),
+            SystemCpuUsageMetricProvider
+        );
+        register_provider!(
+            SystemMemUsageMetricProvider::default(),
+            SystemMemUsageMetricProvider
+        );
+        register_provider!(
+            ProcessCpuUsageMetricProvider::default(),
+            ProcessCpuUsageMetricProvider
+        );
+        register_provider!(
+            ProcessMemUsageMetricProvider::default(),
+            ProcessMemUsageMetricProvider
+        );
     }
 }
 
@@ -344,11 +362,17 @@ pub trait PerfHudAppExt {
     ///
     /// # Returns
     /// The app instance for method chaining
-    fn add_perf_metric_provider<P: PerfMetricProvider + Clone + 'static>(&mut self, provider: P) -> &mut Self;
+    fn add_perf_metric_provider<P: PerfMetricProvider + Clone + 'static>(
+        &mut self,
+        provider: P,
+    ) -> &mut Self;
 }
 
 impl PerfHudAppExt for App {
-    fn add_perf_metric_provider<P: PerfMetricProvider + Clone + 'static>(&mut self, provider: P) -> &mut Self {
+    fn add_perf_metric_provider<P: PerfMetricProvider + Clone + 'static>(
+        &mut self,
+        provider: P,
+    ) -> &mut Self {
         // Store provider using the new generic component system
         let metric_id = provider.metric_id().to_owned();
 
@@ -373,10 +397,7 @@ impl PerfHudAppExt for App {
         drop(registry);
 
         // Add the sampling system for this provider type
-        self.add_systems(
-            bevy::app::Update,
-            sample_provider_type::<P>
-        );
+        self.add_systems(bevy::app::Update, sample_provider_type::<P>);
 
         // Keep backward compatibility with the old system for now
         // Store the provider in the legacy system as well
@@ -686,7 +707,7 @@ pub fn register_builtin_sampling_systems(app: &mut App) {
             sample_provider_type::<SystemMemUsageMetricProvider>,
             sample_provider_type::<ProcessCpuUsageMetricProvider>,
             sample_provider_type::<ProcessMemUsageMetricProvider>,
-        )
+        ),
     );
 }
 
@@ -699,16 +720,16 @@ pub trait PerfHudGenericAppExt {
     ///
     /// This method should be used instead of add_perf_metric_provider when
     /// you want to use the new generic system exclusively.
-    fn register_perf_provider_type<P: PerfMetricProvider + Clone + 'static>(&mut self) -> &mut Self;
+    fn register_perf_provider_type<P: PerfMetricProvider + Clone + 'static>(&mut self)
+        -> &mut Self;
 }
 
 impl PerfHudGenericAppExt for App {
-    fn register_perf_provider_type<P: PerfMetricProvider + Clone + 'static>(&mut self) -> &mut Self {
+    fn register_perf_provider_type<P: PerfMetricProvider + Clone + 'static>(
+        &mut self,
+    ) -> &mut Self {
         // Add the sampling system for this provider type
-        self.add_systems(
-            bevy::app::Update,
-            sample_provider_type::<P>
-        );
+        self.add_systems(bevy::app::Update, sample_provider_type::<P>);
 
         // Initialize the provider registry
         self.init_resource::<ProviderRegistry>();

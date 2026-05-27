@@ -6,7 +6,6 @@
 //! - Custom metric tracking with extensible provider system
 //! - Configurable visual appearance and positioning
 
-
 mod bar_components;
 mod components;
 pub mod constants;
@@ -15,7 +14,6 @@ mod plugin;
 mod providers;
 mod render;
 mod systems;
-
 
 pub use bar_components::*;
 pub use components::*;

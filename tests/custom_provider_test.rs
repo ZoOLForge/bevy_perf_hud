@@ -1,5 +1,7 @@
 use bevy::prelude::*;
-use bevy_perf_hud::{PerfHudAppExt, PerfMetricProvider, MetricSampleContext, MetricDefinition, MetricRegistry};
+use bevy_perf_hud::{
+    MetricDefinition, MetricRegistry, MetricSampleContext, PerfHudAppExt, PerfMetricProvider,
+};
 
 #[derive(Default, Clone)]
 struct TestMetricProvider {
@@ -7,7 +9,9 @@ struct TestMetricProvider {
 }
 
 impl PerfMetricProvider for TestMetricProvider {
-    fn metric_id(&self) -> &str { "test/metric" }
+    fn metric_id(&self) -> &str {
+        "test/metric"
+    }
 
     fn sample(&mut self, _ctx: MetricSampleContext) -> Option<f32> {
         self.counter += 1;
@@ -15,10 +19,7 @@ impl PerfMetricProvider for TestMetricProvider {
     }
 }
 
-fn setup_test_metric(
-    mut commands: Commands,
-    mut metric_registry: ResMut<MetricRegistry>,
-) {
+fn setup_test_metric(mut commands: Commands, mut metric_registry: ResMut<MetricRegistry>) {
     let test_metric = MetricDefinition {
         id: "test/metric".into(),
         label: Some("Test Metric".into()),
@@ -34,13 +35,10 @@ fn setup_test_metric(
 #[test]
 fn test_custom_provider_integration() {
     App::new()
-        .add_plugins((
-            bevy::MinimalPlugins,
-            bevy_perf_hud::BevyPerfHudPlugin
-        ))
+        .add_plugins((bevy::MinimalPlugins, bevy_perf_hud::BevyPerfHudPlugin))
         .add_perf_metric_provider(TestMetricProvider::default())
         .add_systems(Startup, setup_test_metric)
         .update();
-    
+
     // The test passes if no panic occurs
 }

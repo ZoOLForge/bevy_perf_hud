@@ -15,18 +15,19 @@ use bevy::{
     },
     prelude::*,
     text::{TextColor, TextFont},
-    ui::{FlexDirection, MaterialNode, Node, Overflow, PositionType, UiRect, Val},
+    ui::{FlexDirection, Node, Overflow, PositionType, UiRect, Val},
 };
 
 use crate::{
     bar_components::{BarConfig, BarMaterials, BarsContainer, BarsHandles},
     components::{MetricRegistry, SampledValues},
     constants::*,
-    graph_components::{GraphConfig, GraphHandles, GraphLabelHandle, GraphScaleState, HistoryBuffers},
+    graph_components::{
+        GraphConfig, GraphHandles, GraphLabelHandle, GraphScaleState, HistoryBuffers,
+    },
     providers::{MetricProviders, MetricSampleContext, ProviderRegistry},
     render::{BarMaterial, BarParams, MultiLineGraphMaterial, MultiLineGraphParams},
 };
-
 
 /// System that samples all registered metric providers and updates current values.
 /// This system now runs unconditionally to collect metric data.
@@ -49,7 +50,6 @@ pub fn sample_diagnostics(
         }
     }
 }
-
 
 /// System that updates only the graph display with current performance data.
 /// Uses entities with GraphConfig and GraphHandles components.
@@ -256,7 +256,7 @@ pub fn update_graph(
         // Update graph material (when enabled)
         {
             if let Some(handle) = &h.graph_material {
-                if let Some(mat) = graph_mats.get_mut(handle) {
+                if let Some(mut mat) = graph_mats.get_mut(handle) {
                     mat.params.length = history.length;
                     mat.params.min_y = current_min;
                     mat.params.max_y = current_max;
@@ -401,7 +401,7 @@ pub fn update_bars(
             0.0
         };
 
-        if let Some(mat) = bar_mats.get_mut(&materials[bar_index]) {
+        if let Some(mut mat) = bar_mats.get_mut(&materials[bar_index]) {
             mat.params.value = norm;
             // Use color from provider or default white
             let color = display_config
@@ -425,7 +425,10 @@ pub fn update_bars(
                 .and_then(|c| c.label.clone())
                 .unwrap_or_else(|| bar_config.metric_id.clone());
             let precision = display_config.map(|c| c.precision).unwrap_or(1) as usize;
-            let unit = display_config.and_then(|c| c.unit.as_ref()).map(|s| s.as_str()).unwrap_or("");
+            let unit = display_config
+                .and_then(|c| c.unit.as_ref())
+                .map(|s| s.as_str())
+                .unwrap_or("");
 
             let formatted = if precision == 0 {
                 format!("{val:.0}")
@@ -470,16 +473,16 @@ pub fn update_bars(
 pub fn initialize_bars_ui(
     mut commands: Commands,
     mut bar_mats: ResMut<Assets<BarMaterial>>,
-    bars_container_query: Query<(Entity, &BarsContainer, Option<&BarsHandles>), Added<BarsContainer>>,
+    bars_container_query: Query<
+        (Entity, &BarsContainer, Option<&BarsHandles>),
+        Added<BarsContainer>,
+    >,
     bar_config_query: Query<&BarConfig>,
     provider_registry: Res<ProviderRegistry>,
 ) {
     for (container_entity, bars_container, bars_handles_opt) in bars_container_query.iter() {
         // Collect all bar configurations
-        let bar_configs: Vec<BarConfig> = bar_config_query
-            .iter()
-            .map(|cfg| cfg.clone())
-            .collect();
+        let bar_configs: Vec<BarConfig> = bar_config_query.iter().map(|cfg| cfg.clone()).collect();
 
         if bar_configs.is_empty() {
             continue;
@@ -518,8 +521,7 @@ pub fn initialize_bars_ui(
 
             for (col_idx, bar_config) in chunk.iter().enumerate() {
                 // Get display config from provider registry
-                let display_config = provider_registry
-                    .get_display_config(&bar_config.metric_id);
+                let display_config = provider_registry.get_display_config(&bar_config.metric_id);
                 // Create column container
                 let column = commands
                     .spawn((Node {
@@ -560,7 +562,7 @@ pub fn initialize_bars_ui(
                 // Create bar entity
                 let bar_entity = commands
                     .spawn((
-                        MaterialNode(mat.clone()),
+                        bevy::ui_render::ui_material::MaterialNode(mat.clone()),
                         Node {
                             width: Val::Px(column_width),
                             height: Val::Px(row_height - 4.0),
@@ -579,7 +581,7 @@ pub fn initialize_bars_ui(
                         Text::new(base_label),
                         TextColor(Color::WHITE),
                         TextFont {
-                            font_size: 10.0,
+                            font_size: FontSize::Px(10.0),
                             ..default()
                         },
                         Node {
@@ -612,8 +614,6 @@ pub fn initialize_bars_ui(
     }
 }
 
-
-
 /// System that creates UI elements for graph when GraphConfig is added.
 /// Similar to initialize_bars_ui but for graphs.
 /// Queries CurveConfig entities that are children of the GraphConfig entity.
@@ -627,9 +627,7 @@ pub fn initialize_graph_ui(
     curve_config_query: Query<&crate::CurveConfig>,
     metric_registry: Res<MetricRegistry>,
 ) {
-    for (container_entity, graph_config, graph_handles_opt, children) in
-        graph_config_query.iter()
-    {
+    for (container_entity, graph_config, graph_handles_opt, children) in graph_config_query.iter() {
         // Collect curve configurations from children of this container
         let curve_configs: Vec<crate::CurveConfig> = children
             .iter()
@@ -711,7 +709,7 @@ pub fn initialize_graph_ui(
                     Text::new(""),
                     TextColor(Color::WHITE),
                     TextFont {
-                        font_size: 11.0,
+                        font_size: FontSize::Px(11.0),
                         ..default()
                     },
                     Node {
@@ -734,7 +732,7 @@ pub fn initialize_graph_ui(
         });
         let graph_entity = commands
             .spawn((
-                MaterialNode(graph_material.clone()),
+                bevy::ui_render::ui_material::MaterialNode(graph_material.clone()),
                 Node {
                     width: Val::Px(graph_config.size.x),
                     height: Val::Px(graph_config.size.y),

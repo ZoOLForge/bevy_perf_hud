@@ -1,10 +1,8 @@
 use bevy::math::primitives::Cuboid;
 use bevy::prelude::*;
 use bevy_perf_hud::{
-    BevyPerfHudPlugin, HudHandles,
-    BarConfig, ProviderRegistry,
-    BarsContainer, BarsHandles,
-    GraphConfig, CurveConfig,
+    BarConfig, BarsContainer, BarsHandles, BevyPerfHudPlugin, CurveConfig, GraphConfig, HudHandles,
+    ProviderRegistry,
 };
 
 #[derive(Resource, Default, Clone, Copy, PartialEq, Eq)]
@@ -87,7 +85,7 @@ fn setup_3d(mut commands: Commands) {
     commands.spawn((
         DirectionalLight {
             illuminance: 12_000.0,
-            shadows_enabled: false,
+            
             ..default()
         },
         Transform::from_rotation(Quat::from_euler(EulerRot::XYZ, -0.8, 0.6, 0.0)),
@@ -434,14 +432,14 @@ fn setup_hud(
     // Note: Graph and bar elements will be populated by initialize_graph_ui and initialize_bars_ui
     commands.entity(hud_root).insert(HudHandles {
         root: Some(hud_root),
-        graph_row: None, // Will be populated by initialize_graph_ui
-        graph_entity: None, // Will be populated by initialize_graph_ui
-        graph_material: None, // Will be populated by initialize_graph_ui
-        graph_labels: vec![], // Will be populated by initialize_graph_ui
+        graph_row: None,        // Will be populated by initialize_graph_ui
+        graph_entity: None,     // Will be populated by initialize_graph_ui
+        graph_material: None,   // Will be populated by initialize_graph_ui
+        graph_labels: vec![],   // Will be populated by initialize_graph_ui
         graph_label_width: 0.0, // Will be populated by initialize_graph_ui
         bars_root: Some(bars_root),
         bar_materials: vec![], // Will be populated by initialize_bars_ui
-        bar_labels: vec![], // Will be populated by initialize_bars_ui
+        bar_labels: vec![],    // Will be populated by initialize_bars_ui
     });
 }
 
@@ -455,7 +453,7 @@ fn main() {
         .add_plugins(DefaultPlugins.set(WindowPlugin {
             primary_window: Some(Window {
                 title: "bevy_perf_hud demo".into(),
-                resolution: (1280., 720.).into(),
+                resolution: UVec2::new(1280, 720).into(),
                 ..default()
             }),
             ..default()

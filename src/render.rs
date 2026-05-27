@@ -11,8 +11,9 @@ use bevy::{
     asset::Asset,
     math::Vec4,
     reflect::TypePath,
-    render::render_resource::{AsBindGroup, ShaderRef, ShaderType},
-    ui::UiMaterial,
+    render::render_resource::{AsBindGroup, ShaderType},
+    shader::ShaderRef,
+    ui_render::ui_material::UiMaterial,
 };
 
 use crate::constants::{MAX_CURVES, SAMPLES_VEC4};

@@ -9,12 +9,13 @@ use bevy::{
         SystemInformationDiagnosticsPlugin,
     },
     prelude::IntoScheduleConfigs,
-    ui::UiMaterialPlugin,
+    ui_render::prelude::UiMaterialPlugin,
 };
 
 use crate::{
-    initialize_bars_ui, initialize_graph_ui, sample_diagnostics, update_bars, update_graph, BarMaterial,
-    MetricProviders, MetricRegistry, MultiLineGraphMaterial, ProviderRegistry, PerfMetricProvider,
+    initialize_bars_ui, initialize_graph_ui, sample_diagnostics, update_bars, update_graph,
+    BarMaterial, MetricProviders, MetricRegistry, MultiLineGraphMaterial, PerfMetricProvider,
+    ProviderRegistry,
 };
 
 /// Main plugin for the Bevy Performance HUD.
@@ -45,7 +46,7 @@ impl Plugin for BevyPerfHudPlugin {
         };
 
         if !app.is_plugin_added::<EntityCountDiagnosticsPlugin>() {
-            app.add_plugins(EntityCountDiagnosticsPlugin);
+            app.add_plugins(EntityCountDiagnosticsPlugin::default());
         };
 
         if !app.is_plugin_added::<SystemInformationDiagnosticsPlugin>() {
@@ -83,10 +84,9 @@ impl Plugin for BevyPerfHudPlugin {
         // Cache display configurations from default providers
         {
             use crate::providers::{
-                FpsMetricProvider, FrameTimeMetricProvider, EntityCountMetricProvider,
-                SystemCpuUsageMetricProvider, SystemMemUsageMetricProvider,
+                EntityCountMetricProvider, FpsMetricProvider, FrameTimeMetricProvider,
                 ProcessCpuUsageMetricProvider, ProcessMemUsageMetricProvider,
-                ProviderDisplayConfig,
+                ProviderDisplayConfig, SystemCpuUsageMetricProvider, SystemMemUsageMetricProvider,
             };
 
             let world = app.world_mut();
